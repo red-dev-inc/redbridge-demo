@@ -41,6 +41,9 @@ document.querySelectorAll(".custom-select").forEach((select) => {
     availableAvalanche: sessionStorage.getItem("AvailableAvalanche")
       ? sessionStorage.getItem("AvailableAvalanche")
       : CURRENCIES.AVALANCHE.balance,
+    availableEthereum: sessionStorage.getItem("AvailableEthereum")
+      ? sessionStorage.getItem("AvailableEthereum")
+      : CURRENCIES.ETHEREUM.balance,
   };
 
   // Toggle dropdown visibility
@@ -65,38 +68,79 @@ document.querySelectorAll(".custom-select").forEach((select) => {
       sendAmountNode,
     } = elements;
 
-    const isZcash = selectedCurrency === CURRENCIES.ZCASH.name;
-    const selectedCurrencyDetails = isZcash
-      ? CURRENCIES.ZCASH
-      : CURRENCIES.AVALANCHE;
-    const oppositeCurrencyDetails = isZcash
-      ? CURRENCIES.AVALANCHE
-      : CURRENCIES.ZCASH;
+    // Get the selected currency details
+    let selectedCurrencyDetails;
+    if (selectedCurrency === CURRENCIES.ZCASH.name) {
+      selectedCurrencyDetails = CURRENCIES.ZCASH;
+    } else if (selectedCurrency === CURRENCIES.AVALANCHE.name) {
+      selectedCurrencyDetails = CURRENCIES.AVALANCHE;
+    } else if (selectedCurrency === CURRENCIES.ETHEREUM.name) {
+      selectedCurrencyDetails = CURRENCIES.ETHEREUM;
+    }
+
+    // Determine the opposite currency based on pairing rules
+    let oppositeCurrencyDetails;
+    if (isFromOption) {
+      // When selecting "From" currency, auto-select the "To" currency
+      if (selectedCurrency === CURRENCIES.ZCASH.name) {
+        oppositeCurrencyDetails = CURRENCIES.ETHEREUM; // Zcash → Ethereum (default)
+      } else if (selectedCurrency === CURRENCIES.ETHEREUM.name) {
+        oppositeCurrencyDetails = CURRENCIES.ZCASH; // Ethereum → Zcash
+      } else if (selectedCurrency === CURRENCIES.AVALANCHE.name) {
+        oppositeCurrencyDetails = CURRENCIES.ZCASH; // Avalanche → Zcash
+      }
+    } else {
+      // When selecting "To" currency, auto-select the "From" currency
+      if (selectedCurrency === CURRENCIES.ZCASH.name) {
+        // If "To" is Zcash, default "From" to Ethereum
+        oppositeCurrencyDetails = CURRENCIES.ETHEREUM;
+      } else if (selectedCurrency === CURRENCIES.ETHEREUM.name) {
+        oppositeCurrencyDetails = CURRENCIES.ZCASH; // To Ethereum → From Zcash
+      } else if (selectedCurrency === CURRENCIES.AVALANCHE.name) {
+        oppositeCurrencyDetails = CURRENCIES.ZCASH; // To Avalanche → From Zcash
+      }
+    }
 
     // Set selected currency UI
     if (isFromOption) {
+      // Update "From" currency
       fromCurrencyGroup.innerHTML = createCurrencyHTML(selectedCurrencyDetails);
-      toCurrencyGroup.innerHTML = createCurrencyHTML(oppositeCurrencyDetails);
       fromAmountIcon.src = createIconHTML(selectedCurrencyDetails.getIcon(currentTheme));
-      toAmountIcon.src = createIconHTML(oppositeCurrencyDetails.getIcon(currentTheme));
       fromCurrencyName.textContent = selectedCurrencyDetails.symbol;
+
+      // Auto-update "To" currency
+      toCurrencyGroup.innerHTML = createCurrencyHTML(oppositeCurrencyDetails);
+      toAmountIcon.src = createIconHTML(oppositeCurrencyDetails.getIcon(currentTheme));
       toCurrencyName.textContent = oppositeCurrencyDetails.symbol;
-      availableBalanceAmount.textContent =
-        selectedCurrencyDetails.symbol === CURRENCIES.ZCASH.symbol
-          ? parseFloat(elements.availableZcash).toFixed(4)
-          : parseFloat(elements.availableAvalanche).toFixed(4);
+
+      // Update available balance for the selected 'from' currency
+      if (selectedCurrencyDetails.symbol === CURRENCIES.ZCASH.symbol) {
+        availableBalanceAmount.textContent = parseFloat(elements.availableZcash).toFixed(4);
+      } else if (selectedCurrencyDetails.symbol === CURRENCIES.AVALANCHE.symbol) {
+        availableBalanceAmount.textContent = parseFloat(elements.availableAvalanche).toFixed(4);
+      } else if (selectedCurrencyDetails.symbol === CURRENCIES.ETHEREUM.symbol) {
+        availableBalanceAmount.textContent = parseFloat(elements.availableEthereum).toFixed(4);
+      }
       availableBalanceText.textContent = selectedCurrencyDetails.symbol;
     } else {
+      // Update "To" currency
       toCurrencyGroup.innerHTML = createCurrencyHTML(selectedCurrencyDetails);
+      toAmountIcon.src = createIconHTML(selectedCurrencyDetails.getIcon(currentTheme));
+      toCurrencyName.textContent = selectedCurrencyDetails.symbol;
+
+      // Auto-update "From" currency
       fromCurrencyGroup.innerHTML = createCurrencyHTML(oppositeCurrencyDetails);
       fromAmountIcon.src = createIconHTML(oppositeCurrencyDetails.getIcon(currentTheme));
-      toAmountIcon.src = createIconHTML(selectedCurrencyDetails.getIcon(currentTheme));
       fromCurrencyName.textContent = oppositeCurrencyDetails.symbol;
-      toCurrencyName.textContent = selectedCurrencyDetails.symbol;
-      availableBalanceAmount.textContent =
-        oppositeCurrencyDetails.symbol === CURRENCIES.ZCASH.symbol
-          ? parseFloat(elements.availableZcash).toFixed(4)
-          : parseFloat(elements.availableAvalanche).toFixed(4);
+
+      // Update available balance for the auto-selected 'from' currency
+      if (oppositeCurrencyDetails.symbol === CURRENCIES.ZCASH.symbol) {
+        availableBalanceAmount.textContent = parseFloat(elements.availableZcash).toFixed(4);
+      } else if (oppositeCurrencyDetails.symbol === CURRENCIES.AVALANCHE.symbol) {
+        availableBalanceAmount.textContent = parseFloat(elements.availableAvalanche).toFixed(4);
+      } else if (oppositeCurrencyDetails.symbol === CURRENCIES.ETHEREUM.symbol) {
+        availableBalanceAmount.textContent = parseFloat(elements.availableEthereum).toFixed(4);
+      }
       availableBalanceText.textContent = oppositeCurrencyDetails.symbol;
     }
 

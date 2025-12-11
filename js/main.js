@@ -102,7 +102,7 @@ document.querySelector('#mbSwitchMode').addEventListener('click', () => {
   updateThemeTooltip(preview);
 });
 
-// Function to update the initial max balance for Zcash and Avalanche
+// Function to update the initial max balance for Zcash, Avalanche, and Ethereum
 function updateInitialMaxBalance() {
   // Check if AvailableZcash is not already stored in sessionStorage
   if (!sessionStorage.getItem("AvailableZcash")) {
@@ -114,6 +114,12 @@ function updateInitialMaxBalance() {
   if (!sessionStorage.getItem("AvailableAvalanche")) {
     // If not, set AvailableAvalanche to the current Avalanche balance from CURRENCIES object
     sessionStorage.setItem("AvailableAvalanche", CURRENCIES.AVALANCHE.balance);
+  }
+
+  // Check if AvailableEthereum is not already stored in sessionStorage
+  if (!sessionStorage.getItem("AvailableEthereum")) {
+    // If not, set AvailableEthereum to the current Ethereum balance from CURRENCIES object
+    sessionStorage.setItem("AvailableEthereum", CURRENCIES.ETHEREUM.balance);
   }
 
   // Retrieve the available Zcash balance from sessionStorage
@@ -159,15 +165,16 @@ function updateAmount(inputType) {
   const receiveAmountInput = document.getElementById("receiveAmount");
   const currencyName = document.getElementsByClassName("currency-name");
 
-  // Retrieve available balances for Zcash and Avalanche from sessionStorage
+  // Retrieve available balances for Zcash, Avalanche, and Ethereum from sessionStorage
   const availableZcash = sessionStorage.getItem("AvailableZcash");
   const availableAvalanche = sessionStorage.getItem("AvailableAvalanche");
+  const availableEthereum = sessionStorage.getItem("AvailableEthereum");
 
-  // Determine if the Zcash currency is involved based on the input type (send or receive)
-  const isZcash =
+  // Determine which currency is involved based on the input type (send or receive)
+  const currencySymbol =
     inputType === "send"
-      ? fromCurrencyName.textContent === CURRENCIES.ZCASH.symbol
-      : toCurrencyName.textContent === CURRENCIES.ZCASH.symbol;
+      ? fromCurrencyName.textContent
+      : toCurrencyName.textContent;
 
   // Choose the correct input and output elements based on the input type (send or receive)
   const inputElement =
@@ -208,14 +215,15 @@ function updateAmount(inputType) {
     if (calculatedAmount > 0) {
       outputElement.value = calculatedAmount;
 
-      // Determine the maximum allowable amount for the transaction (Zcash or Avalanche)
-      const maxAmount = isZcash
-        ? availableZcash
-          ? availableZcash
-          : CURRENCIES.ZCASH.balance
-        : availableAvalanche
-        ? availableAvalanche
-        : CURRENCIES.AVALANCHE.balance;
+      // Determine the maximum allowable amount for the transaction (Zcash, Avalanche, or Ethereum)
+      let maxAmount;
+      if (currencySymbol === CURRENCIES.ZCASH.symbol) {
+        maxAmount = availableZcash ? availableZcash : CURRENCIES.ZCASH.balance;
+      } else if (currencySymbol === CURRENCIES.AVALANCHE.symbol) {
+        maxAmount = availableAvalanche ? availableAvalanche : CURRENCIES.AVALANCHE.balance;
+      } else if (currencySymbol === CURRENCIES.ETHEREUM.symbol) {
+        maxAmount = availableEthereum ? availableEthereum : CURRENCIES.ETHEREUM.balance;
+      }
 
       // Check if the input value exceeds the available balance
       const isExceedingLimit = inputValue > maxAmount;
@@ -246,19 +254,24 @@ function updateMaxBalance() {
   const fromCurrencyName =
     document.querySelector("#fromCurrencyName")?.textContent;
 
-  // Retrieve the available Zcash and Avalanche balances from sessionStorage
+  // Retrieve the available Zcash, Avalanche, and Ethereum balances from sessionStorage
   const availableZcash = sessionStorage.getItem("AvailableZcash");
   const availableAvalanche = sessionStorage.getItem("AvailableAvalanche");
+  const availableEthereum = sessionStorage.getItem("AvailableEthereum");
 
-  const isZcash = fromCurrencyName === CURRENCIES.ZCASH.symbol;
-
-  sendAmount.value = isZcash
-    ? availableZcash
+  if (fromCurrencyName === CURRENCIES.ZCASH.symbol) {
+    sendAmount.value = availableZcash
       ? parseFloat(availableZcash).toFixed(4)
-      : CURRENCIES.ZCASH.balance.toFixed(4)
-    : availableAvalanche
-    ? parseFloat(availableAvalanche).toFixed(4)
-    : CURRENCIES.AVALANCHE.balance.toFixed(4);
+      : CURRENCIES.ZCASH.balance.toFixed(4);
+  } else if (fromCurrencyName === CURRENCIES.AVALANCHE.symbol) {
+    sendAmount.value = availableAvalanche
+      ? parseFloat(availableAvalanche).toFixed(4)
+      : CURRENCIES.AVALANCHE.balance.toFixed(4);
+  } else if (fromCurrencyName === CURRENCIES.ETHEREUM.symbol) {
+    sendAmount.value = availableEthereum
+      ? parseFloat(availableEthereum).toFixed(4)
+      : CURRENCIES.ETHEREUM.balance.toFixed(4);
+  }
 
   // Call the updateAmount function to update the corresponding output field
   updateAmount("send");
@@ -285,34 +298,56 @@ function swapCurrencies() {
     availableAvalanche: sessionStorage.getItem("AvailableAvalanche")
       ? sessionStorage.getItem("AvailableAvalanche")
       : CURRENCIES.AVALANCHE.balance,
+    availableEthereum: sessionStorage.getItem("AvailableEthereum")
+      ? sessionStorage.getItem("AvailableEthereum")
+      : CURRENCIES.ETHEREUM.balance,
   };
 
   elements.sendAmountNode.value = DEFAULT_AMOUNT.toFixed(4);
 
-  // Determine if the "from" currency is Zcash (based on the currency name)
-  const isZcash =
-    elements.fromCurrencyGroup.textContent.trim() === CURRENCIES.ZCASH.name;
+  // Get current "from" and "to" currency names
+  const currentFromName = elements.fromCurrencyGroup.textContent.trim();
+  const currentToName = elements.toCurrencyGroup.textContent.trim();
+
+  // Determine current "from" and "to" currency objects
+  let currentFromCurrency, currentToCurrency;
+
+  if (currentFromName === CURRENCIES.ZCASH.name) {
+    currentFromCurrency = CURRENCIES.ZCASH;
+  } else if (currentFromName === CURRENCIES.AVALANCHE.name) {
+    currentFromCurrency = CURRENCIES.AVALANCHE;
+  } else if (currentFromName === CURRENCIES.ETHEREUM.name) {
+    currentFromCurrency = CURRENCIES.ETHEREUM;
+  }
+
+  if (currentToName === CURRENCIES.ZCASH.name) {
+    currentToCurrency = CURRENCIES.ZCASH;
+  } else if (currentToName === CURRENCIES.AVALANCHE.name) {
+    currentToCurrency = CURRENCIES.AVALANCHE;
+  } else if (currentToName === CURRENCIES.ETHEREUM.name) {
+    currentToCurrency = CURRENCIES.ETHEREUM;
+  }
 
   const currentTheme = getCurrentTheme();
-  
-  // Set the "from" and "to" currencies based on the selected "from" currency
-  const fromCurrency = isZcash ? CURRENCIES.AVALANCHE : CURRENCIES.ZCASH;
-  const toCurrency = isZcash ? CURRENCIES.ZCASH : CURRENCIES.AVALANCHE;
 
-  // Update the "from" currency group with the new currency information (icon and name)
+  // Swap the currencies: what was "To" becomes "From" and vice versa
+  const fromCurrency = currentToCurrency;
+  const toCurrency = currentFromCurrency;
+
+  // Update the "from" currency group with the swapped currency
   elements.fromCurrencyGroup.innerHTML = `
-      <img src="./img/${fromCurrency.getIcon(currentTheme)}" class="icon-coin-sm currency-icon-circle" />
-      ${fromCurrency.name}
-    `;
+    <img src="./img/${fromCurrency.getIcon(currentTheme)}" class="icon-coin-sm currency-icon-circle" />
+    ${fromCurrency.name}
+  `;
   elements.fromAmountIcon.src = `./img/${fromCurrency.getIcon(currentTheme)}`;
-  
-  // Update the "to" currency group with the new currency information (icon and name)
-  elements.toCurrencyGroup.innerHTML = ` 
+
+  // Update the "to" currency group with the swapped currency
+  elements.toCurrencyGroup.innerHTML = `
     <img src="./img/${toCurrency.getIcon(currentTheme)}" class="icon-coin-sm currency-icon-circle" />
     ${toCurrency.name}
   `;
   elements.toAmountIcon.src = `./img/${toCurrency.getIcon(currentTheme)}`;
-  
+
   // Update the "from" and "to" currency symbols
   elements.fromCurrencyName.textContent = fromCurrency.symbol;
   elements.toCurrencyName.textContent = toCurrency.symbol;
@@ -321,11 +356,14 @@ function swapCurrencies() {
   elements.currencyName[0].style.color = "#6e6e6e";
   elements.currencyName[1].style.color = "#6e6e6e";
 
-  // Update the available balance amount and text based on the "from" currency
-  elements.availableBalanceAmount.textContent =
-    fromCurrency.symbol === CURRENCIES.AVALANCHE.symbol
-      ? parseFloat(elements.availableAvalanche).toFixed(4)
-      : parseFloat(elements.availableZcash).toFixed(4);
+  // Update the available balance amount and text based on the new "from" currency
+  if (fromCurrency.symbol === CURRENCIES.ZCASH.symbol) {
+    elements.availableBalanceAmount.textContent = parseFloat(elements.availableZcash).toFixed(4);
+  } else if (fromCurrency.symbol === CURRENCIES.AVALANCHE.symbol) {
+    elements.availableBalanceAmount.textContent = parseFloat(elements.availableAvalanche).toFixed(4);
+  } else if (fromCurrency.symbol === CURRENCIES.ETHEREUM.symbol) {
+    elements.availableBalanceAmount.textContent = parseFloat(elements.availableEthereum).toFixed(4);
+  }
 
   elements.availableBalanceText.textContent = fromCurrency.symbol;
 
@@ -437,32 +475,51 @@ function redirectToTransaction() {
   if (!sendAmount || !receiveAmount)
     return alert("Please enter a valid amount.");
 
-  // Retrieve the previous available balance for both Zcash and Avalanche from sessionStorage (or use default balance)
+  // Retrieve the previous available balance for Zcash, Avalanche, and Ethereum from sessionStorage (or use default balance)
   const prevAvailableZcash = sessionStorage.getItem("AvailableZcash")
     ? sessionStorage.getItem("AvailableZcash")
     : CURRENCIES.ZCASH.balance;
   const prevAvailableAvalanche = sessionStorage.getItem("AvailableAvalanche")
     ? sessionStorage.getItem("AvailableAvalanche")
     : CURRENCIES.AVALANCHE.balance;
+  const prevAvailableEthereum = sessionStorage.getItem("AvailableEthereum")
+    ? sessionStorage.getItem("AvailableEthereum")
+    : CURRENCIES.ETHEREUM.balance;
 
-  // Check if the sending currency is Zcash, and update the sessionStorage accordingly
+  // Update balances: decrease the sending currency, increase the receiving currency
+  // Update sending currency balance
   if (sendingCurrency === CURRENCIES.ZCASH.symbol) {
     sessionStorage.setItem(
       "AvailableZcash",
       parseFloat(prevAvailableZcash) - parseFloat(sendAmount)
     );
-    sessionStorage.setItem(
-      "AvailableAvalanche",
-      parseFloat(prevAvailableAvalanche) + parseFloat(receiveAmount)
-    );
-  } else {
+  } else if (sendingCurrency === CURRENCIES.AVALANCHE.symbol) {
     sessionStorage.setItem(
       "AvailableAvalanche",
       parseFloat(prevAvailableAvalanche) - parseFloat(sendAmount)
     );
+  } else if (sendingCurrency === CURRENCIES.ETHEREUM.symbol) {
+    sessionStorage.setItem(
+      "AvailableEthereum",
+      parseFloat(prevAvailableEthereum) - parseFloat(sendAmount)
+    );
+  }
+
+  // Update receiving currency balance
+  if (receivingCurrency === CURRENCIES.ZCASH.symbol) {
     sessionStorage.setItem(
       "AvailableZcash",
       parseFloat(prevAvailableZcash) + parseFloat(receiveAmount)
+    );
+  } else if (receivingCurrency === CURRENCIES.AVALANCHE.symbol) {
+    sessionStorage.setItem(
+      "AvailableAvalanche",
+      parseFloat(prevAvailableAvalanche) + parseFloat(receiveAmount)
+    );
+  } else if (receivingCurrency === CURRENCIES.ETHEREUM.symbol) {
+    sessionStorage.setItem(
+      "AvailableEthereum",
+      parseFloat(prevAvailableEthereum) + parseFloat(receiveAmount)
     );
   }
 

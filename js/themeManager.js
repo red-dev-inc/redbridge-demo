@@ -54,6 +54,7 @@ export function setTheme(theme) {
       check: "./img/iconcheck.svg",
       chevron: "./img/chevron-down.svg",
       avaxIcon: "./img/avax.svg",
+      ethereumIcon: "./img/ethereum.svg",
       bridgeLogo: "./img/zavax-icon.png",
     },
     dark: {
@@ -63,6 +64,7 @@ export function setTheme(theme) {
       check: "./img/iconcheck.svg",
       chevron: "./img/chevron-down.svg",
       avaxIcon: "./img/avax.svg",
+      ethereumIcon: "./img/ethereum.svg",
       bridgeLogo: "./img/zavax-icon.png",
     },
     light: {
@@ -72,6 +74,7 @@ export function setTheme(theme) {
       check: "./img/icon_check_light.svg",
       chevron: "./img/chevron_light.svg",
       avaxIcon: "./img/avax.svg",
+      ethereumIcon: "./img/ethereum_grey.svg",
       bridgeLogo: "./img/zavax-icon.png",
     },
     zebra: {
@@ -81,6 +84,7 @@ export function setTheme(theme) {
       check: "./img/icon_check_zebra.svg",
       chevron: "./img/chevron-down.svg",
       avaxIcon: "./img/avax_white.svg",
+      ethereumIcon: "./img/ethereum.svg",
       bridgeLogo: "./img/zavax_bw.svg",
     },
   };
@@ -121,40 +125,77 @@ export function setTheme(theme) {
   if (icons.mbSwapIcon) icons.mbSwapIcon.src = assets.swap;
   if (icons.cancelIcon) icons.cancelIcon.src = assets.cancel;
   if (icons.checkIcon) icons.checkIcon.src = assets.check;
+  // Update Avalanche icons
   if (icons.toAmountIcon && icons.toAmountIcon.src.includes("avax"))
     icons.toAmountIcon.src = assets.avaxIcon;
   if (icons.fromAmountIcon && icons.fromAmountIcon.src.includes("avax"))
     icons.fromAmountIcon.src = assets.avaxIcon;
+
+  // Update Ethereum icons
+  if (icons.toAmountIcon && icons.toAmountIcon.src.includes("ethereum"))
+    icons.toAmountIcon.src = assets.ethereumIcon;
+  if (icons.fromAmountIcon && icons.fromAmountIcon.src.includes("ethereum"))
+    icons.fromAmountIcon.src = assets.ethereumIcon;
+
   if (icons.loadingLogo) icons.loadingLogo.src = assets.bridgeLogo;
+
   // Update ALL chevron icons
   const chevronIcons = document.querySelectorAll(".dropdown-arrow");
   chevronIcons.forEach((icon) => {
     icon.src = assets.chevron;
   });
-  // Currency icon
+
+  // Currency icon - Avalanche
   const toCurrencyIcon = document.querySelector("#toCurrencyGroup img");
   if (toCurrencyIcon && toCurrencyIcon.src.includes("avax")) {
     toCurrencyIcon.src = assets.avaxIcon;
+  }
+  // Currency icon - Ethereum
+  if (toCurrencyIcon && toCurrencyIcon.src.includes("ethereum")) {
+    toCurrencyIcon.src = assets.ethereumIcon;
   }
 
   const fromCurrencyIcon = document.querySelector("#fromCurrencyGroup img");
   if (fromCurrencyIcon && fromCurrencyIcon.src.includes("avax")) {
     fromCurrencyIcon.src = assets.avaxIcon;
   }
+  // Currency icon - Ethereum
+  if (fromCurrencyIcon && fromCurrencyIcon.src.includes("ethereum")) {
+    fromCurrencyIcon.src = assets.ethereumIcon;
+  }
 
+  // Network icons - Avalanche
   const toNetworkIcon = document.querySelector("#toNetwork img");
   if (toNetworkIcon && toNetworkIcon.src.includes("avax")) {
     toNetworkIcon.src = assets.avaxIcon;
+  }
+  // Network icons - Ethereum
+  if (toNetworkIcon && toNetworkIcon.src.includes("ethereum")) {
+    toNetworkIcon.src = assets.ethereumIcon;
   }
 
   const fromNetworkIcon = document.querySelector("#fromNetwork img");
   if (fromNetworkIcon && fromNetworkIcon.src.includes("avax")) {
     fromNetworkIcon.src = assets.avaxIcon;
   }
+  // Network icons - Ethereum
+  if (fromNetworkIcon && fromNetworkIcon.src.includes("ethereum")) {
+    fromNetworkIcon.src = assets.ethereumIcon;
+  }
+
+  // Dropdown options - Avalanche
   const avaxIcons = document.querySelectorAll(".avax-currency");
   avaxIcons.forEach((icon) => {
     if (icon.src.includes("avax")) {
       icon.src = assets.avaxIcon;
+    }
+  });
+
+  // Dropdown options - Ethereum (all ethereum icons in dropdown)
+  const ethereumIcons = document.querySelectorAll('img[src*="ethereum"]');
+  ethereumIcons.forEach((icon) => {
+    if (icon.src.includes("ethereum")) {
+      icon.src = assets.ethereumIcon;
     }
   });
 

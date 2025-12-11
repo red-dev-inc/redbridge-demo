@@ -27,6 +27,18 @@ export const CURRENCIES = {
         }[theme] || "avax.svg"),
     balance: 700.0,
   },
+  ETHEREUM: {
+    name: "Ethereum",
+    symbol: "ZEC.rbr",
+    getIcon: (theme) =>
+      ({
+        red: "ethereum.svg",
+        dark: "ethereum.svg",
+        light: "ethereum_black.svg",
+        zebra: "ethereum.svg",
+      }[theme] || "ethereum.svg"),
+    balance: 700.0,
+  },
 };
 
 export const BRIDGING_FEE = 0.01;
