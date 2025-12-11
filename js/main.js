@@ -460,20 +460,49 @@ function stopProgress() {
 }
 
 
-// Function to redirect to the transaction page and update sessionStorage with new balances
+// Function to redirect to the transaction page (without deducting balance yet)
 function redirectToTransaction() {
-  // Retrieve the sending and receiving currencies, and amounts from the DOM
-  const sendingCurrency =
+  // Retrieve the sending and receiving currency names from the DOM
+  const sendingCurrencySymbol =
     document.getElementById("fromCurrencyName")?.textContent;
   const sendAmount = document.getElementById("sendAmount")?.value;
 
-  const receivingCurrency =
+  const receivingCurrencySymbol =
     document.getElementById("toCurrencyName")?.textContent;
   const receiveAmount = document.getElementById("receiveAmount")?.value;
 
   // Check if both send and receive amounts are provided; if not, show an alert
   if (!sendAmount || !receiveAmount)
     return alert("Please enter a valid amount.");
+
+  // Find the actual currency objects by name from the DOM
+  const sendingCurrencyName = document.querySelector("#fromCurrencyGroup").textContent.trim();
+  const receivingCurrencyName = document.querySelector("#toCurrencyGroup").textContent.trim();
+
+  // Redirect to the transaction page, passing amounts with currency names for identification
+  // Balance will be deducted only after user confirms by clicking "Bridge Now"
+  window.location.href = `transaction.html?send=${encodeURIComponent(
+    sendAmount
+  )} ${encodeURIComponent(sendingCurrencySymbol)}&receive=${encodeURIComponent(
+    receiveAmount
+  )} ${encodeURIComponent(receivingCurrencySymbol)}&fromCurrency=${encodeURIComponent(sendingCurrencyName)}&toCurrency=${encodeURIComponent(receivingCurrencyName)}`;
+}
+
+// Function to redirect to the next page and update balances after transaction confirmation
+function redirectToNextPage() {
+  const sendAmount = document.getElementById("sendingAmount").textContent;
+  const receiveAmount = `${
+    document.getElementById("receivingAmount").textContent
+  }`;
+
+  // Get currency names from URL parameters
+  const urlParams = new URLSearchParams(window.location.search);
+  const fromCurrency = urlParams.get("fromCurrency");
+  const toCurrency = urlParams.get("toCurrency");
+
+  // Now update the balances since the transaction is confirmed
+  const sendAmountValue = parseFloat(sendAmount.split(" ")[0]);
+  const receiveAmountValue = parseFloat(receiveAmount.split(" ")[0]);
 
   // Retrieve the previous available balance for Zcash, Avalanche, and Ethereum from sessionStorage (or use default balance)
   const prevAvailableZcash = sessionStorage.getItem("AvailableZcash")
@@ -486,61 +515,45 @@ function redirectToTransaction() {
     ? sessionStorage.getItem("AvailableEthereum")
     : CURRENCIES.ETHEREUM.balance;
 
-  // Update balances: decrease the sending currency, increase the receiving currency
-  // Update sending currency balance
-  if (sendingCurrency === CURRENCIES.ZCASH.symbol) {
+  // Update sending currency balance (deduct)
+  if (fromCurrency === CURRENCIES.ZCASH.name) {
     sessionStorage.setItem(
       "AvailableZcash",
-      parseFloat(prevAvailableZcash) - parseFloat(sendAmount)
+      parseFloat(prevAvailableZcash) - sendAmountValue
     );
-  } else if (sendingCurrency === CURRENCIES.AVALANCHE.symbol) {
+  } else if (fromCurrency === CURRENCIES.AVALANCHE.name) {
     sessionStorage.setItem(
       "AvailableAvalanche",
-      parseFloat(prevAvailableAvalanche) - parseFloat(sendAmount)
+      parseFloat(prevAvailableAvalanche) - sendAmountValue
     );
-  } else if (sendingCurrency === CURRENCIES.ETHEREUM.symbol) {
+  } else if (fromCurrency === CURRENCIES.ETHEREUM.name) {
     sessionStorage.setItem(
       "AvailableEthereum",
-      parseFloat(prevAvailableEthereum) - parseFloat(sendAmount)
+      parseFloat(prevAvailableEthereum) - sendAmountValue
     );
   }
 
-  // Update receiving currency balance
-  if (receivingCurrency === CURRENCIES.ZCASH.symbol) {
+  // Update receiving currency balance (add)
+  if (toCurrency === CURRENCIES.ZCASH.name) {
     sessionStorage.setItem(
       "AvailableZcash",
-      parseFloat(prevAvailableZcash) + parseFloat(receiveAmount)
+      parseFloat(prevAvailableZcash) + receiveAmountValue
     );
-  } else if (receivingCurrency === CURRENCIES.AVALANCHE.symbol) {
+  } else if (toCurrency === CURRENCIES.AVALANCHE.name) {
     sessionStorage.setItem(
       "AvailableAvalanche",
-      parseFloat(prevAvailableAvalanche) + parseFloat(receiveAmount)
+      parseFloat(prevAvailableAvalanche) + receiveAmountValue
     );
-  } else if (receivingCurrency === CURRENCIES.ETHEREUM.symbol) {
+  } else if (toCurrency === CURRENCIES.ETHEREUM.name) {
     sessionStorage.setItem(
       "AvailableEthereum",
-      parseFloat(prevAvailableEthereum) + parseFloat(receiveAmount)
+      parseFloat(prevAvailableEthereum) + receiveAmountValue
     );
   }
-
-  // Redirect to the transaction page, passing the send and receive amounts along with currency names
-  window.location.href = `transaction.html?send=${encodeURIComponent(
-    sendAmount
-  )} ${encodeURIComponent(sendingCurrency)}&receive=${encodeURIComponent(
-    receiveAmount
-  )} ${encodeURIComponent(receivingCurrency)}`;
-}
-
-// Function to redirect to the next page
-function redirectToNextPage() {
-  const sendAmount = document.getElementById("sendingAmount").textContent;
-  const receiveAmount = `${
-    document.getElementById("receivingAmount").textContent
-  }`;
 
   const url = `transaction-status.html?send=${encodeURIComponent(
     sendAmount
-  )}&receive=${encodeURIComponent(receiveAmount)}`;
+  )}&receive=${encodeURIComponent(receiveAmount)}&fromCurrency=${encodeURIComponent(fromCurrency)}&toCurrency=${encodeURIComponent(toCurrency)}`;
   window.location.href = url;
 }
 

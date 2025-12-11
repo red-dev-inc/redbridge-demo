@@ -21,43 +21,29 @@ function getQueryParam(param) {
 document.addEventListener("DOMContentLoaded", function () {
   const sentAmount = getQueryParam("send");
   const receivedAmount = getQueryParam("receive");
-  const sendingNetwork = sentAmount?.split(" ")[1];
-  const receivingNetwork = receivedAmount?.split(" ")[1];
   const currentTheme = getCurrentTheme();
 
-  // Set FROM network based on sending currency
-  if (sendingNetwork === CURRENCIES.ZCASH.symbol) {
+  // Get currency names from URL parameters
+  const fromCurrencyName = getQueryParam("fromCurrency");
+  const toCurrencyName = getQueryParam("toCurrency");
+
+  // Find currency objects from constants using names
+  const sendCurrencyObj = Object.values(CURRENCIES).find(c => c.name === fromCurrencyName);
+  const receiveCurrencyObj = Object.values(CURRENCIES).find(c => c.name === toCurrencyName);
+
+  // Set FROM network dynamically
+  if (sendCurrencyObj) {
     document.getElementById("fromNetwork").innerHTML = `
-      <img src="./img/${CURRENCIES.ZCASH.getIcon(currentTheme)}" class="icon-coin-md" />
-      <span>Zcash Network</span>
-    `;
-  } else if (sendingNetwork === CURRENCIES.AVALANCHE.symbol) {
-    document.getElementById("fromNetwork").innerHTML = `
-      <img src="./img/${CURRENCIES.AVALANCHE.getIcon(currentTheme)}" class="icon-coin-md" />
-      <span>Avalanche Network</span>
-    `;
-  } else if (sendingNetwork === CURRENCIES.ETHEREUM.symbol) {
-    document.getElementById("fromNetwork").innerHTML = `
-      <img src="./img/${CURRENCIES.ETHEREUM.getIcon(currentTheme)}" class="icon-coin-md" />
-      <span>Ethereum Network</span>
+      <img src="./img/${sendCurrencyObj.getIcon(currentTheme)}" class="icon-coin-md" />
+      <span>${sendCurrencyObj.name} Network</span>
     `;
   }
 
-  // Set TO network based on receiving currency
-  if (receivingNetwork === CURRENCIES.ZCASH.symbol) {
+  // Set TO network dynamically
+  if (receiveCurrencyObj) {
     document.getElementById("toNetwork").innerHTML = `
-      <img src="./img/${CURRENCIES.ZCASH.getIcon(currentTheme)}" class="icon-coin-md" />
-      <span>Zcash Network</span>
-    `;
-  } else if (receivingNetwork === CURRENCIES.AVALANCHE.symbol) {
-    document.getElementById("toNetwork").innerHTML = `
-      <img src="./img/${CURRENCIES.AVALANCHE.getIcon(currentTheme)}" class="icon-coin-md" />
-      <span>Avalanche Network</span>
-    `;
-  } else if (receivingNetwork === CURRENCIES.ETHEREUM.symbol) {
-    document.getElementById("toNetwork").innerHTML = `
-      <img src="./img/${CURRENCIES.ETHEREUM.getIcon(currentTheme)}" class="icon-coin-md" />
-      <span>Ethereum Network</span>
+      <img src="./img/${receiveCurrencyObj.getIcon(currentTheme)}" class="icon-coin-md" />
+      <span>${receiveCurrencyObj.name} Network</span>
     `;
   }
 

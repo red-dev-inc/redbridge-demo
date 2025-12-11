@@ -7,6 +7,27 @@ import {
 
 let currentTheme = localStorage.getItem("theme") || "red";
 
+// Initialize dropdown options dynamically from CURRENCIES constant
+function initializeDropdownOptions() {
+  const fromOptions = document.getElementById("fromOptions");
+  const toOptions = document.getElementById("toOptions");
+
+  // Generate options from CURRENCIES object
+  Object.values(CURRENCIES).forEach(currency => {
+    const optionHTML = `
+      <div class="custom-option" data-value="${currency.name.toLowerCase()}" data-img="./img/${currency.getIcon(currentTheme)}">
+        <img src="./img/${currency.getIcon(currentTheme)}" class="icon-coin-sm currency-icon-circle ${currency.name.toLowerCase() === 'avalanche' ? 'avax-currency' : ''}" />
+        ${currency.name}
+      </div>
+    `;
+
+    fromOptions.innerHTML += optionHTML;
+    toOptions.innerHTML += optionHTML;
+  });
+}
+
+// Initialize options when DOM is ready
+document.addEventListener('DOMContentLoaded', initializeDropdownOptions);
 
 // Function to set the state of the continue button (disabled or enabled)
 function setContinueButtonState(isDisabled) {
