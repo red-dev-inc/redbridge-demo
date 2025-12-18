@@ -3,9 +3,21 @@ import {
   DEFAULT_AMOUNT,
   CURRENCIES,
   BRIDGING_FEE,
+  DECIMAL_PLACES
 } from "../utils/constants.js";
 
-let currentTheme = localStorage.getItem("theme") || "red";
+import {
+  setContinueButtonState,
+  getCurrencyByName,
+  safeSessionGet,
+  safeLocalGet
+} from '../utils/helpers.js';
+
+import {
+  getCurrentTheme
+} from './themeManager.js';
+
+let currentTheme = safeLocalGet("theme", "red");
 
 // Initialize dropdown options dynamically from CURRENCIES constant
 function initializeDropdownOptions() {
@@ -28,14 +40,6 @@ function initializeDropdownOptions() {
 
 // Initialize options when DOM is ready
 document.addEventListener('DOMContentLoaded', initializeDropdownOptions);
-
-// Function to set the state of the continue button (disabled or enabled)
-function setContinueButtonState(isDisabled) {
-  const continueButton = document.getElementById("continueButton");
-  continueButton.disabled = isDisabled;
-  continueButton.style.opacity = isDisabled ? "40%" : "100%";
-  continueButton.style.cursor = isDisabled ? "not-allowed" : "pointer";
-}
 
 // Update the dropdown
 document.querySelectorAll(".custom-select").forEach((select) => {
